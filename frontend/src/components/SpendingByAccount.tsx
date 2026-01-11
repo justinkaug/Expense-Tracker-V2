@@ -10,11 +10,11 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 const SpendingByAccount = ({ expenses }: Props) => {
   // Group expenses by account
   const accountTotals = expenses.reduce((acc, expense) => {
-    const account = expense.account_name;
+    const account = expense.account?.name || 'undefined';
     if (!acc[account]) {
       acc[account] = 0;
     }
-    acc[account] += expense.amount;
+    acc[account] += expense.amount_payed;
     return acc;
   }, {} as Record<string, number>);
 

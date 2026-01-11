@@ -13,7 +13,7 @@ const CreditCardUtilization = ({ accounts, expenses }: Props) => {
   // Calculate utilization for each credit card
   const utilizationData = creditCards.map(card => {
     const cardExpenses = expenses.filter(exp => exp.account_id === card.id);
-    const totalSpent = cardExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const totalSpent = cardExpenses.reduce((sum, exp) => sum + exp.amount_payed, 0);
     const limit = card.credit_limit || 0;
     const utilization = limit > 0 ? (totalSpent / limit) * 100 : 0;
 

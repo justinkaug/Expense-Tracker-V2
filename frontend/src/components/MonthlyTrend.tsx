@@ -30,7 +30,7 @@ const MonthlyTrend = ({ currentYear }: Props) => {
       for (let month = 1; month <= 12; month++) {
         try {
           const res = await expenseApi.getAll({ month, year: currentYear });
-          const total = res.data.reduce((sum, expense) => sum + expense.amount, 0);
+          const total = res.data.reduce((sum, expense) => sum + expense.amount_payed, 0);
           monthlyTotals.push({
             month: monthNames[month - 1],
             amount: Number(total.toFixed(2)),
