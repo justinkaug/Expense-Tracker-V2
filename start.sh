@@ -75,6 +75,17 @@ fi
 echo "Starting application with Python $PYTHON_VERSION..."
 echo ""
 
+# Check if logs directory exists, create it if it doesn't
+echo "Checking logs directory..."
+if [ ! -d "logs" ]; then
+    echo "Creating logs directory..."
+    mkdir -p logs
+    echo "Logs directory created successfully."
+else
+    echo "Logs directory already exists."
+fi
+echo ""
+
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
     echo "WARNING: Node.js is not installed or not in PATH"

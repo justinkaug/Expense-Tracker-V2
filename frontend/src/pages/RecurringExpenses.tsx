@@ -17,7 +17,7 @@ const RecurringExpenses = () => {
       const accountsRes = await accountApi.getAll();
       setAccounts(accountsRes.data);
     } catch (error) {
-      console.error('Error loading accounts:', error);
+      logger.error('Failed to load accounts', error);
     } finally {
       setLoading(false);
     }

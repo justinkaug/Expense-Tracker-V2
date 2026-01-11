@@ -33,7 +33,7 @@ const Analytics = ({ currentDate }: Props) => {
       const accountsRes = await accountApi.getAll();
       setAccounts(accountsRes.data);
     } catch (error) {
-      console.error('Error loading data:', error);
+      logger.error('Failed to load analytics data', error);
     } finally {
       setLoading(false);
     }

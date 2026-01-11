@@ -8,6 +8,9 @@ import AccountCategoryManager from '../components/AccountCategoryManager';
 import UnpaidAccounts from '../components/UnpaidAccounts';
 import { expenseApi, accountApi, categoryApi, balanceApi } from '../api/client';
 import { Account, Category, Balance, ExpenseWithAccount } from '../types/index';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('Dashboard');
 
 interface Props {
   currentDate: Date;
@@ -62,7 +65,7 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
         setBalance(balanceRes.data);
       }
     } catch (error) {
-      console.error('Error loading data:', error);
+      logger.error('Failed to load dashboard data', error);
     } finally {
       setLoading(false);
     }
@@ -84,12 +87,12 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
         savings_balance: savings,
         checking_balance: checking,
       };
-      console.log('Updating balance:', updatedBalance);
+      logger.info('Updating balance', { month: updatedBalance.month, year: updatedBalance.year });
       const res = await balanceApi.createOrUpdate(updatedBalance);
-      console.log('Balance update response:', res.data);
+      logger.debug('Balance update response', res.data);
       setBalance(res.data);
     } catch (error) {
-      console.error('Error updating balance:', error);
+      logger.error('Failed to update balance', error);
       alert('Failed to update balance. Check console for details.');
     }
   };
@@ -132,6 +135,10 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
 
       {/* Right Panel - Management Tools */}
       <div className="lg:col-span-1 space-y-6">
+        <UnpaidAccounts
+          accounts={accounts}
+          expenses={expenses}
+        />
         <AccountCategoryManager
           accounts={accounts}
           categories={categories}
@@ -141,10 +148,6 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
           accounts={accounts}
           categories={categories}
           onUpdate={loadData}
-        />
-        <UnpaidAccounts
-          accounts={accounts}
-          expenses={expenses}
         />
       </div>
     </div>

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { expenseApi } from '../api/client';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('MonthlyTrend');
 
 interface Props {
   currentYear: number;
@@ -45,8 +48,9 @@ const MonthlyTrend = ({ currentYear }: Props) => {
       }
       
       setData(monthlyTotals);
+      logger.debug('Loaded monthly trend data', { year: currentYear, months: monthlyTotals.length });
     } catch (error) {
-      console.error('Error loading monthly trend:', error);
+      logger.error('Failed to load monthly trend', error);
     } finally {
       setLoading(false);
     }

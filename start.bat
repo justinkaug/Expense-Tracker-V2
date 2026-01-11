@@ -71,6 +71,17 @@ if !VERSION_OK! EQU 0 (
 echo Starting application with Python !PYTHON_VERSION!...
 echo.
 
+REM Check if logs directory exists, create it if it doesn't
+echo Checking logs directory...
+if not exist "logs" (
+    echo Creating logs directory...
+    mkdir logs
+    echo Logs directory created successfully.
+) else (
+    echo Logs directory already exists.
+)
+echo.
+
 REM Check if Node.js is installed
 where node >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Account, Category, Balance } from '../types/index';
 import { expenseApi, accountApi, categoryApi } from '../api/client';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('ExpenseForm');
 
 interface ExpenseFormProps {
   accounts: Account[];
@@ -89,7 +92,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
           setLastMonthBalance(null);
         }
       } catch (error) {
-        console.error('Error fetching last month balance:', error);
+        logger.error('Failed to fetch last month balance', error);
         setLastMonthBalance(null);
       }
     };
@@ -212,8 +215,9 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
         amountPayed: '',
         source: 'Checking',
       });
+      logger.info('Expense added successfully', { accountId: formData.accountId, amount: formData.amountPayed });
     } catch (error) {
-      console.error('Error adding expense:', error);
+      logger.error('Failed to add expense', error);
       alert('Failed to add expense');
     }
   };

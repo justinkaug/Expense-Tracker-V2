@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { MonthlyComparison as MonthlyComparisonType } from '../types/index';
 import { expenseApi } from '../api/client';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('MonthlyComparison');
 
 interface MonthlyComparisonProps {
   currentMonth: number;
@@ -21,8 +24,9 @@ const MonthlyComparison: React.FC<MonthlyComparisonProps> = ({
     try {
       const res = await expenseApi.getMonthlyComparison(currentMonth, currentYear);
       setComparisons(res.data);
+      logger.debug('Loaded monthly comparisons', { count: res.data.length });
     } catch (error) {
-      console.error('Error loading monthly comparison:', error);
+      logger.error('Failed to load monthly comparison', error);
     }
   };
 

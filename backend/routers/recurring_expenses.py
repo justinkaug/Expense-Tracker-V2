@@ -4,7 +4,9 @@ from typing import List
 from datetime import datetime, timedelta
 from backend import models, schemas
 from backend.database import get_db
+from backend.logger import get_logger
 
+logger = get_logger("recurring_expenses")
 router = APIRouter()
 
 @router.get("/", response_model=List[schemas.RecurringExpenseWithAccount])
@@ -41,9 +43,11 @@ def create_recurring_expense(
     db: Session = Depends(get_db)
 ):
     """Create a new recurring expense"""
+    logger.info(f"Creating recurring expense - account_id: {recurring_expense.account_id}, frequency: {recurring_expense.frequency}")
     # Validate account exists
     account = db.query(models.Account).filter(models.Account.id == recurring_expense.account_id).first()
     if not account:
+        logger.warning(f"Account not found: {recurring_expense.account_id}")
         raise HTTPException(status_code=404, detail="Account not found")
     
     # Validate frequency
@@ -68,6 +72,7 @@ def create_recurring_expense(
     db.add(db_recurring_expense)
     db.commit()
     db.refresh(db_recurring_expense)
+    logger.info(f"Recurring expense created successfully - ID: {db_recurring_expense.id}")
     
     return db_recurring_expense
 
@@ -98,15 +103,18 @@ def update_recurring_expense(
 @router.delete("/{recurring_expense_id}")
 def delete_recurring_expense(recurring_expense_id: int, db: Session = Depends(get_db)):
     """Delete a recurring expense"""
+    logger.info(f"Deleting recurring expense - ID: {recurring_expense_id}")
     db_recurring_expense = db.query(models.RecurringExpense).filter(
         models.RecurringExpense.id == recurring_expense_id
     ).first()
     
     if not db_recurring_expense:
+        logger.warning(f"Recurring expense not found for deletion: {recurring_expense_id}")
         raise HTTPException(status_code=404, detail="Recurring expense not found")
     
     db.delete(db_recurring_expense)
     db.commit()
+    logger.info(f"Recurring expense deleted successfully - ID: {recurring_expense_id}")
     
     return {"message": "Recurring expense deleted successfully"}
 
@@ -129,6 +137,7 @@ def toggle_recurring_expense(recurring_expense_id: int, db: Session = Depends(ge
 @router.post("/generate")
 def generate_due_expenses(db: Session = Depends(get_db)):
     """Generate expenses from recurring templates that are due"""
+    logger.info("Starting recurring expense generation")
     today = datetime.now().date()
     generated_count = 0
     
@@ -136,6 +145,7 @@ def generate_due_expenses(db: Session = Depends(get_db)):
     recurring_expenses = db.query(models.RecurringExpense).filter(
         models.RecurringExpense.is_active == True
     ).all()
+    logger.info(f"Found {len(recurring_expenses)} active recurring expenses")
     
     for recurring in recurring_expenses:
         # Skip if end date has passed

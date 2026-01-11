@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { recurringExpenseApi } from '../api/recurringExpenses';
 import { Account } from '../types/index';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('RecurringExpenseManager');
 
 interface RecurringExpense {
   id: number;
@@ -57,8 +60,9 @@ const RecurringExpenseManager = ({ accounts, onUpdate }: Props) => {
     try {
       const res = await recurringExpenseApi.getAll();
       setRecurringExpenses(res.data);
+      logger.debug('Loaded recurring expenses', { count: res.data.length });
     } catch (error) {
-      console.error('Error loading recurring expenses:', error);
+      logger.error('Failed to load recurring expenses', error);
     }
   };
 
@@ -103,8 +107,9 @@ const RecurringExpenseManager = ({ accounts, onUpdate }: Props) => {
       setShowForm(false);
       loadRecurringExpenses();
       onUpdate();
+      logger.info('Recurring expense created successfully', { description: newRecurringExpense.description });
     } catch (error) {
-      console.error('Error creating recurring expense:', error);
+      logger.error('Failed to create recurring expense', error);
       alert('Failed to create recurring expense');
     } finally {
       setLoading(false);
@@ -114,9 +119,10 @@ const RecurringExpenseManager = ({ accounts, onUpdate }: Props) => {
   const handleToggle = async (id: number) => {
     try {
       await recurringExpenseApi.toggle(id);
+      logger.info('Recurring expense toggled', { id });
       loadRecurringExpenses();
     } catch (error) {
-      console.error('Error toggling recurring expense:', error);
+      logger.error('Failed to toggle recurring expense', error);
     }
   };
 
@@ -125,10 +131,11 @@ const RecurringExpenseManager = ({ accounts, onUpdate }: Props) => {
     
     try {
       await recurringExpenseApi.delete(id);
+      logger.info('Recurring expense deleted', { id, name });
       loadRecurringExpenses();
       onUpdate();
     } catch (error) {
-      console.error('Error deleting recurring expense:', error);
+      logger.error('Failed to delete recurring expense', error);
     }
   };
 
@@ -137,10 +144,11 @@ const RecurringExpenseManager = ({ accounts, onUpdate }: Props) => {
       setGeneratingMessage('Generating...');
       const res = await recurringExpenseApi.generateDue();
       setGeneratingMessage(res.data.message);
+      logger.info('Generated expenses from recurring templates', res.data);
       setTimeout(() => setGeneratingMessage(''), 3000);
       onUpdate();
     } catch (error) {
-      console.error('Error generating expenses:', error);
+      logger.error('Failed to generate expenses', error);
       setGeneratingMessage('Failed to generate expenses');
       setTimeout(() => setGeneratingMessage(''), 3000);
     }

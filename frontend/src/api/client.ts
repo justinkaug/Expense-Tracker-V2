@@ -30,6 +30,8 @@ export const accountApi = {
   delete: (id: number) => api.delete(`/accounts/${id}`),
   updateCreditLimit: (id: number, creditLimit: number) => 
     api.patch(`/accounts/${id}/credit-limit`, null, { params: { credit_limit: creditLimit } }),
+  updateCategory: (id: number, categoryId: number) =>
+    api.patch(`/accounts/${id}/category`, null, { params: { category_id: categoryId } }),
 };
 
 // Category endpoints

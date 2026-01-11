@@ -8,9 +8,10 @@ class Category(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, index=True, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
     
     # Relationships
-    accounts = relationship("Account", back_populates="category")
+    accounts = relationship("Account", back_populates="category", passive_deletes=True)
 
 class Account(Base):
     __tablename__ = "accounts"
@@ -20,10 +21,11 @@ class Account(Base):
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
     credit_limit = Column(Float, default=0.0)
     is_credit_card = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True, nullable=False)
     
     # Relationships
     category = relationship("Category", back_populates="accounts")
-    expenses = relationship("Expense", back_populates="account")
+    expenses = relationship("Expense", back_populates="account", passive_deletes=True)
 
 class Expense(Base):
     __tablename__ = "expenses"

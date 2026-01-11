@@ -1,6 +1,9 @@
 import React from 'react';
 import { ExpenseWithAccount } from '../types/index';
 import { expenseApi } from '../api/client';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('ExpenseList');
 
 interface ExpenseListProps {
   expenses: ExpenseWithAccount[];
@@ -12,9 +15,10 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, onExpenseDeleted })
     if (window.confirm('Are you sure you want to delete this expense?')) {
       try {
         await expenseApi.delete(id);
+        logger.info('Expense deleted successfully', { id });
         onExpenseDeleted();
       } catch (error) {
-        console.error('Error deleting expense:', error);
+        logger.error('Failed to delete expense', error);
         alert('Failed to delete expense');
       }
     }

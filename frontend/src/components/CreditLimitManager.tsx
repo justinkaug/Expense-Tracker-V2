@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Account, Category } from '../types/index';
 import { accountApi } from '../api/client';
+import { createLogger } from '../utils/logger';
+
+const logger = createLogger('CreditLimitManager');
 
 interface CreditLimitManagerProps {
   accounts: Account[];
@@ -44,13 +47,14 @@ const CreditLimitManager: React.FC<CreditLimitManagerProps> = ({
 
     try {
       await accountApi.updateCreditLimit(parseInt(selectedAccount), limitNum);
+      logger.info('Credit limit updated successfully', { accountId: selectedAccount, newLimit: limitNum });
       alert('Credit limit updated successfully!');
       onUpdate();
       setSelectedAccount('');
       setNewCreditLimit('');
       setCurrentLimit(0);
     } catch (error) {
-      console.error('Error updating credit limit:', error);
+      logger.error('Failed to update credit limit', error);
       alert('Failed to update credit limit');
     }
   };

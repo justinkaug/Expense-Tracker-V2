@@ -133,6 +133,22 @@ def check_database():
     """Check if database exists"""
     return Path("expense_tracker.db").exists()
 
+def check_logs_directory():
+    """Check if logs directory exists and create if needed"""
+    logs_path = Path("logs")
+    if not logs_path.exists():
+        print("Logs directory not found, creating...")
+        try:
+            logs_path.mkdir(parents=True, exist_ok=True)
+            print("✓ Logs directory created")
+            return True
+        except Exception as e:
+            print(f"✗ Failed to create logs directory: {e}")
+            return False
+    else:
+        print("✓ Logs directory found")
+        return True
+
 def init_database():
     """Initialize production database directly"""
     print("Initializing production database...")
@@ -207,6 +223,10 @@ def main():
             print("⚠ Warning: Running without database initialization")
     else:
         print("✓ Database found")
+    
+    # Check/create logs directory
+    if not check_logs_directory():
+        print("⚠ Warning: Could not create logs directory, continuing anyway...")
     
     # Instructions for frontend
     print("\n" + "-"*60)
