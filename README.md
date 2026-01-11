@@ -2,6 +2,18 @@
 
 Modern web-based expense tracking application with FastAPI backend and React frontend.
 
+## Prerequisites
+
+**Python 3.8 or higher** is required to run this application.
+
+- Download Python from: https://www.python.org/downloads/
+- **IMPORTANT:** During installation, check "Add Python to PATH"
+
+To verify Python is installed:
+```cmd
+python --version
+```
+
 ## Quick Start
 
 ### All Platforms (Recommended)
