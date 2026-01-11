@@ -69,4 +69,92 @@ if !VERSION_OK! EQU 0 (
 )
 
 echo Starting application with Python !PYTHON_VERSION!...
-!PYTHON_CMD! start.py
+echo.
+
+REM Check if Node.js is installed
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo WARNING: Node.js is not installed or not in PATH
+    echo The frontend requires Node.js to run.
+    echo.
+    echo Please install Node.js from: https://nodejs.org/
+    echo.
+    echo Starting backend only...
+    echo.
+    start "Expense Tracker Backend" !PYTHON_CMD! start.py
+    timeout /t 3 /nobreak >nul
+    start http://localhost:8000/docs
+    echo.
+    echo Backend started. API Documentation opened.
+    echo Install Node.js to run the frontend.
+    pause
+    exit /b 0
+)
+
+echo Backend will start on http://localhost:8000
+echo Frontend will start on http://localhost:5173
+echo.
+
+REM Start the Python backend in a new window
+start "Expense Tracker Backend" !PYTHON_CMD! start.py
+
+echo Backend starting...
+echo.
+
+REM Navigate to frontend and start it
+if exist "frontend" (
+    echo Setting up frontend...
+    
+    cd frontend
+    
+    REM Install dependencies if node_modules doesn't exist
+    if not exist "node_modules" (
+        echo Installing frontend dependencies ^(this may take a moment^)...
+        call npm install
+    )
+    
+    echo Starting frontend...
+    REM Start in a new window with the current directory
+    start "Expense Tracker Frontend" npm run dev
+    
+    cd ..
+) else (
+    echo WARNING: frontend directory not found!
+    echo Only backend will be started.
+)
+
+REM Wait for both servers to start
+echo.
+echo Waiting for servers to start...
+timeout /t 5 /nobreak >nul
+
+REM Open browser to frontend
+start http://localhost:5173
+
+echo.
+echo ================================================================
+echo Application started successfully!
+echo ================================================================
+echo.
+echo Frontend UI: http://localhost:5173
+echo Backend API: http://localhost:8000
+echo API Documentation: http://localhost:8000/docs
+echo.
+echo Both servers are running.
+echo.
+echo ================================================================
+echo PRESS ANY KEY TO STOP ALL SERVERS AND EXIT
+echo ================================================================
+pause >nul
+
+echo.
+echo Stopping servers...
+echo.
+
+REM Kill all Node.js and Python processes running uvicorn
+taskkill /F /FI "WINDOWTITLE eq Expense Tracker Backend*" >nul 2>nul
+taskkill /F /FI "WINDOWTITLE eq Expense Tracker Frontend*" >nul 2>nul
+
+echo All servers stopped.
+echo.
+timeout /t 2 /nobreak >nul

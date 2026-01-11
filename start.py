@@ -134,14 +134,22 @@ def check_database():
     return Path("expense_tracker.db").exists()
 
 def init_database():
-    """Initialize production database"""
+    """Initialize production database directly"""
     print("Initializing production database...")
-    python_cmd = get_python_venv()
-    if run_command(f'"{python_cmd}" scripts/init_production_db.py'):
-        print("✓ Database initialized")
+    try:
+        # Import required modules from the backend
+        sys.path.insert(0, os.getcwd())
+        from backend.database import Base, engine
+        from backend import models  # Import to register all models
+        
+        # Create all tables
+        Base.metadata.create_all(bind=engine)
+        print("✓ Database initialized successfully")
         return True
-    print("✗ Failed to initialize database")
-    return False
+    except Exception as e:
+        print(f"✗ Failed to initialize database: {e}")
+        print("\nPlease ensure all dependencies are installed.")
+        return False
 
 def start_backend():
     """Start the backend server"""
