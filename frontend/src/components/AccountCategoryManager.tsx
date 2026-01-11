@@ -87,7 +87,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
               setShowCategoryForm(!showCategoryForm);
               setShowAccountForm(false);
             }}
-            className="w-full bg-secondary text-white py-2 rounded-md hover:bg-blue-600 transition font-semibold"
+            className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition font-semibold"
           >
             {showCategoryForm ? '− Hide' : '+ Add New Category'}
           </button>
@@ -102,13 +102,13 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="e.g., Subscriptions"
                 />
               </div>
               <button
                 onClick={handleAddCategory}
-                className="w-full bg-success text-white py-2 rounded-md hover:bg-green-600 transition"
+                className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition font-semibold"
               >
                 Create Category
               </button>
@@ -123,7 +123,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
               setShowAccountForm(!showAccountForm);
               setShowCategoryForm(false);
             }}
-            className="w-full bg-secondary text-white py-2 rounded-md hover:bg-blue-600 transition font-semibold"
+            className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition font-semibold"
           >
             {showAccountForm ? '− Hide' : '+ Add New Account'}
           </button>
@@ -138,7 +138,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
                   type="text"
                   value={newAccountName}
                   onChange={(e) => setNewAccountName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="e.g., Chase Visa"
                 />
               </div>
@@ -150,7 +150,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
                 <select
                   value={selectedCategoryId}
                   onChange={(e) => setSelectedCategoryId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select Category</option>
                   {categories.map((cat) => (
@@ -186,7 +186,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
                     min="0"
                     value={creditLimit}
                     onChange={(e) => setCreditLimit(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="0.00"
                   />
                 </div>
@@ -194,7 +194,7 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
 
               <button
                 onClick={handleAddAccount}
-                className="w-full bg-success text-white py-2 rounded-md hover:bg-green-600 transition"
+                className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition font-semibold"
               >
                 Create Account
               </button>

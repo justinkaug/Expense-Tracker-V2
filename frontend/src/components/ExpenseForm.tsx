@@ -149,7 +149,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={savingsBalance}
               onChange={(e) => setSavingsBalance(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
@@ -161,13 +161,13 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={checkingBalance}
               onChange={(e) => setCheckingBalance(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <button
             type="button"
             onClick={handleUpdateBalances}
-            className="w-full bg-secondary text-white py-2 rounded-md hover:bg-blue-600 transition"
+            className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition font-semibold"
           >
             Update Balances
           </button>
@@ -184,7 +184,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -194,7 +194,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
             <select
               value={formData.categoryId}
               onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             >
               <option value="">Select Category</option>
@@ -211,7 +211,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
             <select
               value={formData.accountId}
               onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
               disabled={!formData.categoryId}
             >
@@ -231,7 +231,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={formData.balance}
               onChange={(e) => setFormData({ ...formData, balance: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -245,7 +245,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={formData.amountPayed}
               onChange={(e) => setFormData({ ...formData, amountPayed: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -255,7 +255,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
             <select
               value={formData.source}
               onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             >
               <option value="Checking">Checking</option>
@@ -266,7 +266,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 
           <button
             type="submit"
-            className="w-full bg-success text-white py-2 rounded-md hover:bg-green-600 transition font-semibold"
+            className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition font-semibold"
           >
             Add Expense
           </button>

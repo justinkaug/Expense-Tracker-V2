@@ -10,15 +10,15 @@ const Header: React.FC<HeaderProps> = ({ currentDate, onPreviousMonth, onNextMon
   const monthYear = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <header className="bg-primary text-white shadow-lg">
-      <div className="container mx-auto px-4 py-6">
+    <header className="bg-blue-600 text-white shadow-md">
+      <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Expense Tracker V2</h1>
+          <h1 className="text-2xl font-bold">Expense Tracker V2</h1>
           
           <div className="flex items-center space-x-4">
             <button
               onClick={onPreviousMonth}
-              className="bg-white text-primary px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold"
+              className="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold"
             >
               &lt;
             </button>
@@ -27,7 +27,7 @@ const Header: React.FC<HeaderProps> = ({ currentDate, onPreviousMonth, onNextMon
             </span>
             <button
               onClick={onNextMonth}
-              className="bg-white text-primary px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold"
+              className="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition font-semibold"
             >
               &gt;
             </button>

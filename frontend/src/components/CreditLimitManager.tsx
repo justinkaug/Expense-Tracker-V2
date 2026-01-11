@@ -66,7 +66,7 @@ const CreditLimitManager: React.FC<CreditLimitManagerProps> = ({
           <select
             value={selectedAccount}
             onChange={(e) => setSelectedAccount(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Select Account</option>
             {creditCardAccounts.map((acc) => (
@@ -82,7 +82,7 @@ const CreditLimitManager: React.FC<CreditLimitManagerProps> = ({
             <div className="bg-blue-50 p-3 rounded-md">
               <p className="text-sm text-gray-700">
                 <span className="font-semibold">Current Limit:</span>{' '}
-                <span className="text-lg font-bold text-primary">
+                <span className="text-lg font-bold text-blue-600">
                   ${currentLimit.toFixed(2)}
                 </span>
               </p>
@@ -98,7 +98,7 @@ const CreditLimitManager: React.FC<CreditLimitManagerProps> = ({
                 min="0"
                 value={newCreditLimit}
                 onChange={(e) => setNewCreditLimit(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter new limit"
               />
             </div>
@@ -106,7 +106,7 @@ const CreditLimitManager: React.FC<CreditLimitManagerProps> = ({
             <button
               type="button"
               onClick={handleUpdate}
-              className="w-full bg-warning text-white py-2 rounded-md hover:bg-yellow-600 transition font-semibold"
+              className="w-full bg-yellow-500 text-white py-2 rounded-md hover:bg-yellow-600 transition font-semibold"
             >
               Update Credit Limit
             </button>
