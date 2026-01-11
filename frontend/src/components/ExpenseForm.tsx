@@ -33,11 +33,14 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
   const [savingsBalance, setSavingsBalance] = useState('0');
   const [checkingBalance, setCheckingBalance] = useState('0');
   const [filteredAccounts, setFilteredAccounts] = useState<Account[]>([]);
+  const [lastMonthBalance, setLastMonthBalance] = useState<number | null>(null);
+  const [showBalanceHint, setShowBalanceHint] = useState(false);
+  const [showAmountHint, setShowAmountHint] = useState(false);
 
   useEffect(() => {
     if (balance) {
-      setSavingsBalance(balance.savings_balance.toString());
-      setCheckingBalance(balance.checking_balance.toString());
+      setSavingsBalance(balance.savings_balance.toFixed(2));
+      setCheckingBalance(balance.checking_balance.toFixed(2));
     }
   }, [balance]);
 
@@ -54,6 +57,99 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
       setFilteredAccounts([]);
     }
   }, [formData.categoryId, accounts]);
+
+  // Fetch last month's balance for the selected account
+  useEffect(() => {
+    const fetchLastMonthBalance = async () => {
+      if (!formData.accountId) {
+        setLastMonthBalance(null);
+        return;
+      }
+
+      try {
+        // Calculate last month
+        const currentDate = new Date();
+        const lastMonth = currentDate.getMonth(); // 0-indexed, so current month - 1
+        const lastYear = lastMonth === 0 ? currentDate.getFullYear() - 1 : currentDate.getFullYear();
+        const lastMonthNum = lastMonth === 0 ? 12 : lastMonth;
+
+        const response = await expenseApi.getAll({
+          month: lastMonthNum,
+          year: lastYear,
+          account_id: parseInt(formData.accountId)
+        });
+
+        if (response.data && response.data.length > 0) {
+          // Get the most recent expense for this account
+          const sortedExpenses = response.data.sort((a: any, b: any) => 
+            new Date(b.date).getTime() - new Date(a.date).getTime()
+          );
+          setLastMonthBalance(sortedExpenses[0].balance);
+        } else {
+          setLastMonthBalance(null);
+        }
+      } catch (error) {
+        console.error('Error fetching last month balance:', error);
+        setLastMonthBalance(null);
+      }
+    };
+
+    fetchLastMonthBalance();
+  }, [formData.accountId]);
+
+  // Format number to 2 decimal places
+  const formatToTwoDecimals = (value: string): string => {
+    if (!value) return '';
+    const num = parseFloat(value);
+    if (isNaN(num)) return value;
+    return num.toFixed(2);
+  };
+
+  // Handle balance change
+  const handleBalanceChange = (value: string) => {
+    setFormData({ ...formData, balance: value });
+    setShowBalanceHint(false);
+  };
+
+  // Handle balance blur to format to 2 decimals
+  const handleBalanceBlur = () => {
+    if (formData.balance) {
+      const formatted = formatToTwoDecimals(formData.balance);
+      setFormData({ ...formData, balance: formatted });
+    }
+  };
+
+  // Handle amount payed change
+  const handleAmountPayedChange = (value: string) => {
+    setFormData({ ...formData, amountPayed: value });
+    setShowAmountHint(false);
+  };
+
+  // Handle amount payed blur
+  const handleAmountPayedBlur = () => {
+    if (formData.amountPayed) {
+      const formatted = formatToTwoDecimals(formData.amountPayed);
+      setFormData({ ...formData, amountPayed: formatted });
+    }
+  };
+
+  // Handle Tab key on balance field
+  const handleBalanceKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Tab' && lastMonthBalance !== null && !formData.balance) {
+      e.preventDefault();
+      setFormData({ ...formData, balance: lastMonthBalance.toFixed(2) });
+      setShowBalanceHint(false);
+    }
+  };
+
+  // Handle Tab key on amount payed field
+  const handleAmountPayedKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Tab' && formData.balance && !formData.amountPayed) {
+      e.preventDefault();
+      setFormData({ ...formData, amountPayed: formData.balance });
+      setShowAmountHint(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,7 +227,14 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
       return;
     }
 
-    onBalanceUpdate(savings, checking);
+    // Format to 2 decimals
+    const formattedSavings = parseFloat(savings.toFixed(2));
+    const formattedChecking = parseFloat(checking.toFixed(2));
+
+    setSavingsBalance(formattedSavings.toFixed(2));
+    setCheckingBalance(formattedChecking.toFixed(2));
+
+    onBalanceUpdate(formattedSavings, formattedChecking);
     alert('Balances updated successfully!');
   };
 
@@ -150,6 +253,11 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={savingsBalance}
               onChange={(e) => setSavingsBalance(e.target.value)}
+              onBlur={(e) => {
+                if (e.target.value) {
+                  setSavingsBalance(parseFloat(e.target.value).toFixed(2));
+                }
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -162,6 +270,11 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
               step="0.01"
               value={checkingBalance}
               onChange={(e) => setCheckingBalance(e.target.value)}
+              onBlur={(e) => {
+                if (e.target.value) {
+                  setCheckingBalance(parseFloat(e.target.value).toFixed(2));
+                }
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -225,28 +338,56 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
             </select>
           </div>
 
-          <div>
+          <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">Balance:</label>
+            {lastMonthBalance !== null && !formData.balance && (
+              <div className="absolute top-9 left-3 text-gray-300 pointer-events-none text-sm">
+                ${lastMonthBalance.toFixed(2)}
+              </div>
+            )}
+            {lastMonthBalance !== null && (
+              <div className="absolute -top-1 right-0 text-xs text-blue-500 bg-blue-50 px-2 py-0.5 rounded">
+                Press Tab to use last month: ${lastMonthBalance.toFixed(2)}
+              </div>
+            )}
             <input
               type="number"
               step="0.01"
               value={formData.balance}
-              onChange={(e) => setFormData({ ...formData, balance: e.target.value })}
+              onChange={(e) => handleBalanceChange(e.target.value)}
+              onBlur={handleBalanceBlur}
+              onKeyDown={handleBalanceKeyDown}
+              onFocus={() => setShowBalanceHint(true)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder={lastMonthBalance !== null ? `Last month: $${lastMonthBalance.toFixed(2)}` : ''}
               required
             />
           </div>
 
-          <div>
+          <div className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Amount Payed:
             </label>
+            {formData.balance && !formData.amountPayed && (
+              <div className="absolute top-9 left-3 text-gray-300 pointer-events-none text-sm">
+                ${parseFloat(formData.balance).toFixed(2)}
+              </div>
+            )}
+            {formData.balance && (
+              <div className="absolute -top-1 right-0 text-xs text-green-500 bg-green-50 px-2 py-0.5 rounded">
+                Press Tab to pay full: ${parseFloat(formData.balance).toFixed(2)}
+              </div>
+            )}
             <input
               type="number"
               step="0.01"
               value={formData.amountPayed}
-              onChange={(e) => setFormData({ ...formData, amountPayed: e.target.value })}
+              onChange={(e) => handleAmountPayedChange(e.target.value)}
+              onBlur={handleAmountPayedBlur}
+              onKeyDown={handleAmountPayedKeyDown}
+              onFocus={() => setShowAmountHint(true)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder={formData.balance ? `Full payment: $${parseFloat(formData.balance).toFixed(2)}` : ''}
               required
             />
           </div>
