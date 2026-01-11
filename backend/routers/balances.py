@@ -17,26 +17,37 @@ def get_balances(year: int = None, skip: int = 0, limit: int = 100, db: Session 
 @router.post("/", response_model=schemas.Balance)
 def create_or_update_balance(balance: schemas.BalanceCreate, db: Session = Depends(get_db)):
     """Create or update balance for a specific month/year"""
-    # Check if balance already exists
-    existing = db.query(models.Balance).filter(
-        models.Balance.month == balance.month,
-        models.Balance.year == balance.year
-    ).first()
-    
-    if existing:
-        # Update existing balance
-        existing.savings_balance = balance.savings_balance
-        existing.checking_balance = balance.checking_balance
-        db.commit()
-        db.refresh(existing)
-        return existing
-    else:
-        # Create new balance
-        db_balance = models.Balance(**balance.model_dump())
-        db.add(db_balance)
-        db.commit()
-        db.refresh(db_balance)
-        return db_balance
+    try:
+        print(f"[BALANCE UPDATE] Received data: {balance}")
+        
+        # Check if balance already exists
+        existing = db.query(models.Balance).filter(
+            models.Balance.month == balance.month,
+            models.Balance.year == balance.year
+        ).first()
+        
+        if existing:
+            # Update existing balance
+            print(f"[BALANCE UPDATE] Updating existing balance ID {existing.id}")
+            existing.savings_balance = balance.savings_balance
+            existing.checking_balance = balance.checking_balance
+            db.commit()
+            db.refresh(existing)
+            print(f"[BALANCE UPDATE] Successfully updated: {existing}")
+            return existing
+        else:
+            # Create new balance
+            print(f"[BALANCE UPDATE] Creating new balance")
+            db_balance = models.Balance(**balance.model_dump())
+            db.add(db_balance)
+            db.commit()
+            db.refresh(db_balance)
+            print(f"[BALANCE UPDATE] Successfully created: {db_balance}")
+            return db_balance
+    except Exception as e:
+        print(f"[BALANCE UPDATE ERROR] {str(e)}")
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to update balance: {str(e)}")
 
 @router.get("/{month}/{year}", response_model=schemas.Balance)
 def get_balance_by_month(month: str, year: int, db: Session = Depends(get_db)):

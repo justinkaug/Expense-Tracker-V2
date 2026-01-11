@@ -83,10 +83,13 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
         savings_balance: savings,
         checking_balance: checking,
       };
+      console.log('Updating balance:', updatedBalance);
       const res = await balanceApi.createOrUpdate(updatedBalance);
+      console.log('Balance update response:', res.data);
       setBalance(res.data);
     } catch (error) {
       console.error('Error updating balance:', error);
+      alert('Failed to update balance. Check console for details.');
     }
   };
 

@@ -96,7 +96,7 @@ echo Frontend will start on http://localhost:5173
 echo.
 
 REM Start the Python backend in a new window
-start "Expense Tracker Backend" !PYTHON_CMD! start.py
+start "Expense Tracker Backend" !PYTHON_CMD! -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 
 echo Backend starting...
 echo.

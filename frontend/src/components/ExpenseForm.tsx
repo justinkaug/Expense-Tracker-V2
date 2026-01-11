@@ -132,6 +132,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
     }
 
     onBalanceUpdate(savings, checking);
+    alert('Balances updated successfully!');
   };
 
   return (
