@@ -77,10 +77,7 @@ source .venv/bin/activate
 # Install dependencies
 pip install -r requirements.txt
 
-# Initialize database
-python scripts/init_production_db.py
-
-# Start server
+# Start server (database auto-initializes on first run)
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 

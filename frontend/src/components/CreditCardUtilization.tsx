@@ -61,9 +61,14 @@ const CreditCardUtilization = ({ accounts, expenses }: Props) => {
     return '#10B981'; // green
   };
 
+  // Calculate total credit card debt
+  const totalDebt = utilizationData.reduce((sum, card) => sum + card.spent, 0);
+
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-bold mb-4">Credit Card Utilization</h2>
+      <h2 className="text-xl font-bold mb-4">
+        Credit Card Utilization <span className="text-gray-600 text-base font-normal">(Total credit card debt: ${totalDebt.toFixed(2)})</span>
+      </h2>
       <div className="h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={utilizationData}>

@@ -22,7 +22,7 @@ def get_expenses(
     logger.info(f"Fetching expenses - month: {month}, year: {year}, account_id: {account_id}")
     query = db.query(models.Expense).options(
         joinedload(models.Expense.account).joinedload(models.Account.category)
-    )
+    ).join(models.Account).filter(models.Account.is_active == True)
     
     if month and year:
         query = query.filter(
