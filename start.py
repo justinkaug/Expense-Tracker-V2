@@ -7,6 +7,7 @@ import os
 import sys
 import subprocess
 import platform
+import shutil
 from pathlib import Path
 
 def print_header(message):
@@ -24,11 +25,66 @@ def run_command(command, shell=True, check=True):
         print(f"Error: {e}")
         return False
 
+def check_python_version(python_cmd):
+    """Check if Python version is 3.8 or higher"""
+    try:
+        result = subprocess.run(
+            [python_cmd, "--version"],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        version_str = result.stdout.strip() or result.stderr.strip()
+        # Extract version number (e.g., "3.12.9" from "Python 3.12.9")
+        version_parts = version_str.split()
+        if len(version_parts) >= 2:
+            version = version_parts[1]
+            major, minor = map(int, version.split('.')[:2])
+            return (major, minor), version
+        return None, None
+    except Exception:
+        return None, None
+
+def find_python_command():
+    """Find available Python command and verify version"""
+    if platform.system() == "Windows":
+        # On Windows, try py launcher first, then python
+        candidates = ["py", "python"]
+    else:
+        # On Unix-like systems, try python3 first, then python
+        candidates = ["python3", "python"]
+    
+    for cmd in candidates:
+        if shutil.which(cmd):
+            version_tuple, version_str = check_python_version(cmd)
+            if version_tuple:
+                major, minor = version_tuple
+                if major > 3 or (major == 3 and minor >= 8):
+                    return cmd, version_str
+                else:
+                    print(f"⚠ Found {cmd} version {version_str}, but need 3.8+")
+    
+    return None, None
+
 def get_python_command():
     """Get the correct Python command for the OS"""
-    if platform.system() == "Windows":
-        return "python"
-    return "python3"
+    python_cmd, version = find_python_command()
+    if not python_cmd:
+        print_header("ERROR: Python 3.8+ Not Found")
+        print("This application requires Python 3.8 or higher.")
+        print("\nPlease install Python from: https://www.python.org/downloads/")
+        if platform.system() == "Windows":
+            print("\nIMPORTANT: During installation, check 'Add Python to PATH'")
+        else:
+            print("\nOr use your package manager:")
+            print("  - Ubuntu/Debian: sudo apt-get install python3")
+            print("  - macOS (Homebrew): brew install python3")
+            print("  - Fedora: sudo dnf install python3")
+        print("\n" + "="*60)
+        sys.exit(1)
+    
+    print(f"✓ Using Python {version} ({python_cmd})")
+    return python_cmd
 
 def get_venv_activate():
     """Get virtual environment activation command"""
@@ -116,6 +172,9 @@ def main():
     os_name = platform.system()
     
     print_header(f"Expense Tracker V2 - Production Mode ({os_name})")
+    
+    # Check Python version first
+    python_cmd = get_python_command()
     
     # Check/create virtual environment
     if not check_venv():
