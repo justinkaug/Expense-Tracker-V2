@@ -114,9 +114,9 @@ if exist "frontend" (
     )
     
     echo Starting frontend...
-    REM Start in background without new window
-    cd frontend
-    start /B npm run dev >nul 2>&1
+    REM Start in hidden window that can be killed later
+    start /MIN "Expense Tracker Frontend" cmd /c "npm run dev"
+    
     cd ..
 ) else (
     echo WARNING: frontend directory not found!
