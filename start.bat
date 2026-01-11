@@ -114,9 +114,9 @@ if exist "frontend" (
     )
     
     echo Starting frontend...
-    REM Start in a new window with the current directory
-    start "Expense Tracker Frontend" npm run dev
-    
+    REM Start in background without new window
+    cd frontend
+    start /B npm run dev >nul 2>&1
     cd ..
 ) else (
     echo WARNING: frontend directory not found!
@@ -151,9 +151,17 @@ echo.
 echo Stopping servers...
 echo.
 
-REM Kill all Node.js and Python processes running uvicorn
+REM Kill backend window
 taskkill /F /FI "WINDOWTITLE eq Expense Tracker Backend*" >nul 2>nul
+
+REM Kill frontend window
 taskkill /F /FI "WINDOWTITLE eq Expense Tracker Frontend*" >nul 2>nul
+
+REM Kill any remaining node processes (for frontend)
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5173 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>nul
+
+REM Kill any remaining Python/uvicorn processes (for backend)
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :8000 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>nul
 
 echo All servers stopped.
 echo.

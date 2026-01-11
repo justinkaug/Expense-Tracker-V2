@@ -21,9 +21,9 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, onExpenseDeleted })
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
+    <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">Expense List</h2>
+        <h2 className="text-2xl font-bold text-gray-800">Expense List</h2>
       </div>
 
       <div className="overflow-x-auto">

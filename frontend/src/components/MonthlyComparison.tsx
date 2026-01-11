@@ -27,8 +27,8 @@ const MonthlyComparison: React.FC<MonthlyComparisonProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-bold mb-4">Monthly Comparison</h2>
+    <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+      <h2 className="text-xl font-bold mb-4 text-gray-800">Monthly Comparison</h2>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">

@@ -184,10 +184,25 @@ cleanup() {
         kill -TERM -$BACKEND_PID 2>/dev/null || kill -TERM $BACKEND_PID 2>/dev/null
     fi
     
-    # Kill frontend process group
+    # Kill frontend process group (npm and all child processes)
     if [ -n "$FRONTEND_PID" ]; then
-        # Kill the process and its children
+        # Kill the entire process tree
+        pkill -TERM -P $FRONTEND_PID 2>/dev/null
         kill -TERM -$FRONTEND_PID 2>/dev/null || kill -TERM $FRONTEND_PID 2>/dev/null
+    fi
+    
+    # Kill any processes listening on frontend port 5173
+    if command -v lsof &> /dev/null; then
+        lsof -ti:5173 | xargs kill -TERM 2>/dev/null
+    elif command -v fuser &> /dev/null; then
+        fuser -k -TERM 5173/tcp 2>/dev/null
+    fi
+    
+    # Kill any processes listening on backend port 8000
+    if command -v lsof &> /dev/null; then
+        lsof -ti:8000 | xargs kill -TERM 2>/dev/null
+    elif command -v fuser &> /dev/null; then
+        fuser -k -TERM 8000/tcp 2>/dev/null
     fi
     
     # Give processes time to terminate gracefully
@@ -198,7 +213,17 @@ cleanup() {
         kill -9 -$BACKEND_PID 2>/dev/null || kill -9 $BACKEND_PID 2>/dev/null
     fi
     if [ -n "$FRONTEND_PID" ]; then
+        pkill -9 -P $FRONTEND_PID 2>/dev/null
         kill -9 -$FRONTEND_PID 2>/dev/null || kill -9 $FRONTEND_PID 2>/dev/null
+    fi
+    
+    # Force kill any remaining processes on ports
+    if command -v lsof &> /dev/null; then
+        lsof -ti:5173 | xargs kill -9 2>/dev/null
+        lsof -ti:8000 | xargs kill -9 2>/dev/null
+    elif command -v fuser &> /dev/null; then
+        fuser -k -9 5173/tcp 2>/dev/null
+        fuser -k -9 8000/tcp 2>/dev/null
     fi
     
     echo "All servers stopped."

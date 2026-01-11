@@ -9,7 +9,7 @@ const Navigation = () => {
 
   return (
     <nav className="bg-white shadow-md border-b border-gray-200">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4">
         <div className="flex space-x-1">
           <Link
             to="/"

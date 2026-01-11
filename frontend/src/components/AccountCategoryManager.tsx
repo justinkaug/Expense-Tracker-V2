@@ -76,8 +76,8 @@ const AccountCategoryManager: React.FC<AccountCategoryManagerProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-bold mb-4">Manage Categories & Accounts</h2>
+    <div className="bg-gradient-to-br from-indigo-50 to-white rounded-xl shadow-lg p-6 border border-indigo-100">
+      <h2 className="text-xl font-bold mb-4 text-gray-800">Manage Categories & Accounts</h2>
       
       <div className="space-y-4">
         {/* Add Category Button */}
