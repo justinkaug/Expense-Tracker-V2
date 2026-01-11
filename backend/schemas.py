@@ -51,7 +51,7 @@ class Expense(ExpenseBase):
     model_config = ConfigDict(from_attributes=True)
 
 class ExpenseWithAccount(Expense):
-    account: Account
+    account: AccountWithCategory
 
 # Balance Schemas
 class BalanceBase(BaseModel):

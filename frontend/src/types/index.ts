@@ -30,7 +30,7 @@ export interface Expense {
 }
 
 export interface ExpenseWithAccount extends Expense {
-  account: Account;
+  account: AccountWithCategory;
 }
 
 export interface Balance {

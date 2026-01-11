@@ -77,3 +77,6 @@ htmlcov/
 *.tmp
 *.temp
 .cache/
+
+# Cleanup script
+cleanup.bat

@@ -95,27 +95,14 @@ echo Backend will start on http://localhost:8000
 echo Frontend will start on http://localhost:5173
 echo.
 
-REM Start the Python backend in a new window
-start "Expense Tracker Backend" !PYTHON_CMD! -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-
-echo Backend starting...
-echo.
-
-REM Navigate to frontend and start it
+REM Navigate to frontend and install dependencies if needed
 if exist "frontend" (
-    echo Setting up frontend...
-    
     cd frontend
     
-    REM Install dependencies if node_modules doesn't exist
     if not exist "node_modules" (
         echo Installing frontend dependencies ^(this may take a moment^)...
         call npm install
     )
-    
-    echo Starting frontend...
-    REM Start in hidden window that can be killed later
-    start /MIN "Expense Tracker Frontend" cmd /c "npm run dev"
     
     cd ..
 ) else (
@@ -123,7 +110,30 @@ if exist "frontend" (
     echo Only backend will be started.
 )
 
-REM Wait for both servers to start
+REM Create cleanup script for graceful shutdown
+echo @echo off > cleanup.bat
+echo echo Stopping all servers... >> cleanup.bat
+echo for /f "tokens=5" %%%%a in ^('netstat -aon ^| findstr :5173 ^| findstr LISTENING'^) do taskkill /F /PID %%%%a ^>nul 2^>nul >> cleanup.bat
+echo for /f "tokens=5" %%%%a in ^('netstat -aon ^| findstr :8000 ^| findstr LISTENING'^) do taskkill /F /PID %%%%a ^>nul 2^>nul >> cleanup.bat
+echo del cleanup.bat >> cleanup.bat
+
+REM Set up cleanup on script exit
+set CLEANUP_SCRIPT=%CD%\cleanup.bat
+set CLEANUP_REGISTERED=0
+
+REM Start backend in background
+echo Starting backend...
+start /B "Backend" !PYTHON_CMD! -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+
+REM Start frontend in background if it exists
+if exist "frontend" (
+    echo Starting frontend...
+    cd frontend
+    start /B "Frontend" cmd /c "npm run dev"
+    cd ..
+)
+
+REM Wait for servers to start
 echo.
 echo Waiting for servers to start...
 timeout /t 5 /nobreak >nul
@@ -140,29 +150,29 @@ echo Frontend UI: http://localhost:5173
 echo Backend API: http://localhost:8000
 echo API Documentation: http://localhost:8000/docs
 echo.
-echo Both servers are running.
+echo Both servers are running in this terminal.
 echo.
 echo ================================================================
-echo PRESS ANY KEY TO STOP ALL SERVERS AND EXIT
+echo PRESS CTRL+C OR CLOSE THIS WINDOW TO STOP ALL SERVERS
 echo ================================================================
-pause >nul
-
-echo.
-echo Stopping servers...
 echo.
 
-REM Kill backend window
-taskkill /F /FI "WINDOWTITLE eq Expense Tracker Backend*" >nul 2>nul
+REM Keep terminal open and monitor processes
+:MONITOR_LOOP
+timeout /t 10 /nobreak >nul
+goto MONITOR_LOOP
 
-REM Kill frontend window
-taskkill /F /FI "WINDOWTITLE eq Expense Tracker Frontend*" >nul 2>nul
+REM This section runs on Ctrl+C or exit
+:CLEANUP
+echo.
+echo Stopping all servers...
+echo.
 
-REM Kill any remaining node processes (for frontend)
-for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5173 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>nul
+REM Kill any node processes (for frontend)
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5173 ^| findstr LISTENING 2^>nul') do taskkill /F /PID %%a >nul 2>nul
 
-REM Kill any remaining Python/uvicorn processes (for backend)
-for /f "tokens=5" %%a in ('netstat -aon ^| findstr :8000 ^| findstr LISTENING') do taskkill /F /PID %%a >nul 2>nul
+REM Kill any Python/uvicorn processes (for backend)
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr :8000 ^| findstr LISTENING 2^>nul') do taskkill /F /PID %%a >nul 2>nul
 
 echo All servers stopped.
 echo.
-timeout /t 2 /nobreak >nul

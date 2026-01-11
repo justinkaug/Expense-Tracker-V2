@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from datetime import date, datetime
 from backend.database import get_db
@@ -17,7 +17,9 @@ def get_expenses(
     db: Session = Depends(get_db)
 ):
     """Get all expenses with optional filtering by month, year, and account"""
-    query = db.query(models.Expense)
+    query = db.query(models.Expense).options(
+        joinedload(models.Expense.account).joinedload(models.Account.category)
+    )
     
     if month and year:
         query = query.filter(
@@ -53,7 +55,9 @@ def create_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db)
 @router.get("/{expense_id}", response_model=schemas.ExpenseWithAccount)
 def get_expense(expense_id: int, db: Session = Depends(get_db)):
     """Get a specific expense by ID"""
-    expense = db.query(models.Expense).filter(models.Expense.id == expense_id).first()
+    expense = db.query(models.Expense).options(
+        joinedload(models.Expense.account).joinedload(models.Account.category)
+    ).filter(models.Expense.id == expense_id).first()
     if expense is None:
         raise HTTPException(status_code=404, detail="Expense not found")
     return expense
