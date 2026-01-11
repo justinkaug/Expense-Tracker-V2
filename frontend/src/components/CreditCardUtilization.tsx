@@ -13,14 +13,18 @@ const CreditCardUtilization = ({ accounts, expenses }: Props) => {
   // Calculate utilization for each credit card
   const utilizationData = creditCards.map(card => {
     const cardExpenses = expenses.filter(exp => exp.account_id === card.id);
-    const totalSpent = cardExpenses.reduce((sum, exp) => sum + exp.amount_payed, 0);
+    // Use the most recent expense's amount_due as the current balance
+    const latestExpense = cardExpenses.length > 0 
+      ? cardExpenses.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+      : null;
+    const currentBalance = latestExpense ? latestExpense.amount_due : 0;
     const limit = card.credit_limit || 0;
-    const utilization = limit > 0 ? (totalSpent / limit) * 100 : 0;
+    const utilization = limit > 0 ? (currentBalance / limit) * 100 : 0;
 
     return {
       name: card.name,
-      spent: Number(totalSpent.toFixed(2)),
-      available: Number((limit - totalSpent).toFixed(2)),
+      spent: Number(currentBalance.toFixed(2)),
+      available: Number((limit - currentBalance).toFixed(2)),
       limit: limit,
       utilization: Number(utilization.toFixed(1)),
     };

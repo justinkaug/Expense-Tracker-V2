@@ -5,6 +5,7 @@ import BalancePanel from '../components/BalancePanel';
 import MonthlyComparison from '../components/MonthlyComparison';
 import CreditLimitManager from '../components/CreditLimitManager';
 import AccountCategoryManager from '../components/AccountCategoryManager';
+import UnpaidAccounts from '../components/UnpaidAccounts';
 import { expenseApi, accountApi, categoryApi, balanceApi } from '../api/client';
 import { Account, Category, Balance, ExpenseWithAccount } from '../types/index';
 
@@ -140,6 +141,10 @@ const Dashboard = ({ currentDate, monthNames }: Props) => {
           accounts={accounts}
           categories={categories}
           onUpdate={loadData}
+        />
+        <UnpaidAccounts
+          accounts={accounts}
+          expenses={expenses}
         />
       </div>
     </div>
